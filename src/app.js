@@ -12,7 +12,7 @@ app.use(express.json());
 app.use(express.urlencoded({extended: true}));
 app.use(helmet());
 app.use(cors({
-    origin : "http://localhost:5173",
+    origin : "https://secure-ticketing-support-system-fro.vercel.app",
 })) 
 
 app.get("/", (req, res) => {
