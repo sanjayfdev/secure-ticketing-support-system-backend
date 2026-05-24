@@ -1,60 +1,55 @@
 import { User } from "../models/user.model.js";
-import { registerService } from "../services/auth.service.js";
+import { loginService, registerService } from "../services/auth.service.js";
+import ApiError from "../utils/ApiError.js";
+import ApiResponse from "../utils/ApiResponse.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import generateToken from "../utils/generateToken.js";
 
+// REGISTER
+export const register = asyncHandler(async (req, res) => {
 
-export const register = asyncHandler(async (req, res, next) => {
-
-    // const { name, email, password } = req.body;
-    const data = registerService(req.body);
-//   const existingUser = await User.findOne({ email });
-
-//   if (existingUser) {
-//     return res.status(400).json({
-//       message: "Email already exists",
-//     });
-//   }
-
-//   const user = await User.create({
-//     name,
-//     email,
-//     password,
-//   });
-
-//   const token = generateToken(user);
-
-  res.status(201).json({
-    success: true,
-    token : data.token,
-    user: data.user,
-  });
-});
-
-export const login = asyncHandler(async (req, res, next) => {
-  const { email, password } = req.body;
-
-  const user = await User.findOne({ email });
+  const user = await registerService(req.body);
 
   if (!user) {
-    return res.status(400).json({
-      message: "Invalid credentials",
-    });
+    throw new ApiError(
+      400,
+      "Failed to register user"
+    );
   }
 
-  const isMatch = await user.comparePassword(password);
+  return res
+    .status(201)
+    .json(
+      new ApiResponse(
+        201,
+        "User registered successfully",
+        user
+      )
+    );
+});
 
-  if (!isMatch) {
-    return res.status(400).json({
-      message: "Invalid credentials",
-    });
+// LOGIN
+export const login = asyncHandler(async (req, res) => {
+
+  const { token, user } = await loginService(req.body);
+
+  if (!token || !user) {
+    throw new ApiError(
+      401,
+      "Invalid email or password"
+    );
   }
 
-  const token = generateToken(user);
-
-  res.status(200).json({
-    success: true,
-    token,
-    user,
-  });
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(
+        200,
+        "Login successful",
+        {
+          token,
+          user,
+        }
+      )
+    );
 });
